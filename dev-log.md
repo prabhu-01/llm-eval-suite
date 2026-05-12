@@ -280,4 +280,16 @@ Combined:      15/20 (75%)
 
 ## Phase 9 — GitHub Polish & Publish
 
-**Status: Not started**
+**Status: Complete**
+
+### What was done
+- Created `README.md` — project overview, models used, actual results table, key findings, setup instructions, project structure
+- Created `.env.example` — safe template with placeholder values and instructions; no real keys
+- Staged 25 files — `.env` correctly excluded by `.gitignore`, `results/*.json` excluded
+- Committed with full descriptive message summarising all 6 phases and key findings
+- Pushed to `https://github.com/prabhu-01/llm-eval-suite`
+
+### Commit
+```
+e39c363 — feat: complete LLM eval suite — 6 phases, 70 tests across 2 models
+```
