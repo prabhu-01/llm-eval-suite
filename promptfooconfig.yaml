@@ -1,0 +1,15 @@
+description: "Smoke test"
+
+providers:
+  - id: openai:llama-3.3-70b-versatile
+    config:
+      apiBaseUrl: https://api.groq.com/openai/v1
+      apiKeyEnvar: GROQ_API_KEY
+
+prompts:
+  - "What is the capital of France?"
+
+tests:
+  - assert:
+      - type: icontains
+        value: "paris"

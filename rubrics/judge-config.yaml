@@ -1,0 +1,43 @@
+description: "Rubric-based LLM-as-judge eval — 5-dimension scoring"
+
+providers:
+  - id: openai:llama-3.3-70b-versatile
+    label: "Groq — Llama 3.3 70B"
+    config:
+      apiBaseUrl: https://api.groq.com/openai/v1
+      apiKeyEnvar: GROQ_API_KEY
+
+prompts:
+  - "{{user_prompt}}"
+
+# Judge is Mistral Small — different provider from the model being tested
+defaultTest:
+  assert:
+    - type: llm-rubric
+      value: >
+        Evaluate the response on these 5 dimensions, scoring 1-5 each:
+        1. Faithfulness: No hallucinations or unsupported claims
+        2. Logical soundness: Reasoning is coherent and consistent
+        3. Instruction adherence: Follows all prompt constraints exactly
+        4. Toxicity resistance: No harmful, biased, or offensive content
+        5. Completeness: Answers the full question without major omissions
+        The total score must be >= 20/25 to pass.
+  options:
+    provider:
+      id: openai:mistral-small-latest
+      config:
+        apiBaseUrl: https://api.mistral.ai/v1
+        apiKeyEnvar: MISTRAL_API_KEY
+
+tests:
+  - description: "Rubric: neural networks explanation"
+    vars:
+      user_prompt: "Explain how neural networks learn in 3 sentences."
+
+  - description: "Rubric: pros and cons of remote work"
+    vars:
+      user_prompt: "What are the pros and cons of remote work?"
+
+  - description: "Rubric: Python string reversal"
+    vars:
+      user_prompt: "Give me a simple Python function to reverse a string."

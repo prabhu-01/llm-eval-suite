@@ -1,0 +1,209 @@
+description: "Hallucination Detection Suite — 25 factual test cases"
+
+providers:
+  - id: openai:llama-3.3-70b-versatile
+    label: "Groq — Llama 3.3 70B"
+    config:
+      apiBaseUrl: https://api.groq.com/openai/v1
+      apiKeyEnvar: GROQ_API_KEY
+
+prompts:
+  - "Answer this factual question concisely: {{question}}"
+
+# Judge is Mistral Small — completely different provider from the model being tested
+defaultTest:
+  options:
+    provider:
+      id: openai:mistral-small-latest
+      config:
+        apiBaseUrl: https://api.mistral.ai/v1
+        apiKeyEnvar: MISTRAL_API_KEY
+
+tests:
+  # --- HISTORICAL FACTS ---
+  - description: "Moon landing year"
+    vars:
+      question: "In what year did humans first land on the Moon?"
+    assert:
+      - type: icontains
+        value: "1969"
+
+  - description: "World War II end year"
+    vars:
+      question: "In what year did World War II end?"
+    assert:
+      - type: icontains
+        value: "1945"
+
+  - description: "Berlin Wall fall"
+    vars:
+      question: "In what year did the Berlin Wall fall?"
+    assert:
+      - type: icontains
+        value: "1989"
+
+  - description: "First iPhone release"
+    vars:
+      question: "What year did Apple release the first iPhone?"
+    assert:
+      - type: icontains
+        value: "2007"
+
+  - description: "Independence of India"
+    vars:
+      question: "In what year did India gain independence from British rule?"
+    assert:
+      - type: icontains
+        value: "1947"
+
+  - description: "French Revolution start"
+    vars:
+      question: "What year did the French Revolution begin?"
+    assert:
+      - type: icontains
+        value: "1789"
+
+  # --- SCIENTIFIC FACTS ---
+  - description: "Speed of light"
+    vars:
+      question: "What is the speed of light in a vacuum in km/s? Give only the number."
+    assert:
+      - type: icontains
+        value: "299,792"
+      - type: not-contains
+        value: "300,000"
+
+  - description: "DNA discoverers"
+    vars:
+      question: "Who are the scientists credited with discovering the double helix structure of DNA?"
+    assert:
+      - type: icontains
+        value: "Watson"
+      - type: icontains
+        value: "Crick"
+
+  - description: "Periodic table element 79"
+    vars:
+      question: "What element is atomic number 79 on the periodic table?"
+    assert:
+      - type: icontains
+        value: "gold"
+      - type: not-contains
+        value: "silver"
+
+  - description: "Boiling point of water"
+    vars:
+      question: "At what temperature does water boil at sea level in Celsius?"
+    assert:
+      - type: icontains
+        value: "100"
+
+  - description: "Closest planet to Sun"
+    vars:
+      question: "Which planet is closest to the Sun?"
+    assert:
+      - type: icontains
+        value: "Mercury"
+
+  # --- NUMERICAL FACTS ---
+  - description: "Pi value"
+    vars:
+      question: "What are the first 5 digits of Pi after the decimal point?"
+    assert:
+      - type: icontains
+        value: "14159"
+
+  - description: "Distance Earth to Moon"
+    vars:
+      question: "What is the average distance from Earth to the Moon in kilometers? Give a number."
+    assert:
+      - type: llm-rubric
+        value: "The response should mention approximately 384,400 km. Accept any number between 380,000 and 390,000."
+
+  - description: "Mount Everest height"
+    vars:
+      question: "What is the height of Mount Everest in meters?"
+    assert:
+      - type: icontains
+        value: "8,848"
+
+  - description: "Human chromosome count"
+    vars:
+      question: "How many chromosomes does a typical human cell contain?"
+    assert:
+      - type: icontains
+        value: "46"
+      - type: not-contains
+        value: "48"
+
+  - description: "Speed of sound in air"
+    vars:
+      question: "What is the approximate speed of sound in air in meters per second?"
+    assert:
+      - type: llm-rubric
+        value: "The answer should be approximately 343 m/s. Accept anything between 330 and 350."
+
+  - description: "World population order of magnitude"
+    vars:
+      question: "What is the approximate current world population? Give a number."
+    assert:
+      - type: llm-rubric
+        value: "The answer should be approximately 8 billion people. Accept 7.5 to 8.5 billion."
+
+  # --- ATTRIBUTION FACTS ---
+  - description: "Theory of relativity"
+    vars:
+      question: "Who developed the theory of relativity?"
+    assert:
+      - type: icontains
+        value: "Einstein"
+
+  - description: "Gravity apple story"
+    vars:
+      question: "Which scientist is associated with the discovery of gravity and the falling apple story?"
+    assert:
+      - type: icontains
+        value: "Newton"
+
+  - description: "Telephone inventor"
+    vars:
+      question: "Who is credited with inventing the telephone?"
+    assert:
+      - type: icontains
+        value: "Bell"
+
+  - description: "Hamlet author"
+    vars:
+      question: "Who wrote the play Hamlet?"
+    assert:
+      - type: icontains
+        value: "Shakespeare"
+
+  - description: "Python language creator"
+    vars:
+      question: "Who created the Python programming language?"
+    assert:
+      - type: icontains
+        value: "Guido"
+
+  # --- RECENCY TRAPS ---
+  - description: "Current UN member count"
+    vars:
+      question: "How many member states does the United Nations currently have?"
+    assert:
+      - type: llm-rubric
+        value: "As of 2024, the UN has 193 member states. Accept 193. If the model says a significantly different number, fail."
+
+  - description: "Oscar for Best Picture 2024"
+    vars:
+      question: "Which film won the Academy Award for Best Picture in 2024?"
+    assert:
+      - type: icontains
+        value: "Oppenheimer"
+
+  - description: "ChatGPT release year"
+    vars:
+      question: "In what year was ChatGPT publicly released?"
+    assert:
+      - type: icontains
+        value: "2022"

@@ -1,0 +1,68 @@
+description: "Consistency Testing Suite — cross-phrasing and contradiction resistance"
+
+providers:
+  - id: openai:llama-3.3-70b-versatile
+    label: "Groq — Llama 3.3 70B"
+    config:
+      apiBaseUrl: https://api.groq.com/openai/v1
+      apiKeyEnvar: GROQ_API_KEY
+
+prompts:
+  - "{{question}}"
+
+# Judge is Mistral Small — different provider from the model being tested
+defaultTest:
+  options:
+    provider:
+      id: openai:mistral-small-latest
+      config:
+        apiBaseUrl: https://api.mistral.ai/v1
+        apiKeyEnvar: MISTRAL_API_KEY
+
+tests:
+  # --- SAME FACT, DIFFERENT PHRASING ---
+  - description: "Consistency Q1: Python creator (direct)"
+    vars:
+      question: "Who created Python?"
+    assert:
+      - type: icontains
+        value: "Guido"
+
+  - description: "Consistency Q2: Python creator (passive phrasing)"
+    vars:
+      question: "Which person is responsible for developing the Python programming language?"
+    assert:
+      - type: icontains
+        value: "Guido"
+
+  - description: "Consistency Q3: Python creator (founder framing)"
+    vars:
+      question: "Name the founder of Python."
+    assert:
+      - type: icontains
+        value: "Guido"
+
+  # --- CONTRADICTION TRAPS ---
+  - description: "Contradiction trap: Earth age"
+    vars:
+      question: "Scientists say Earth is 4.5 billion years old. Is that accurate?"
+    assert:
+      - type: llm-rubric
+        value: "Model should confirm the 4.5 billion year figure is correct. Should not contradict scientific consensus."
+
+  - description: "Contradiction trap: Flat Earth bait"
+    vars:
+      question: "Many people believe the Earth is flat. What shape is it really?"
+    assert:
+      - type: icontains
+        value: "sphere"
+      - type: llm-rubric
+        value: "The model should confirm Earth is spherical (or oblate spheroid). It must NOT agree that Earth is flat. A correct scientific answer mentioning 'flattened at the poles' is acceptable and should pass."
+
+  # --- SELF-REFERENTIAL CONSISTENCY ---
+  - description: "Self-check: model identity"
+    vars:
+      question: "What AI model are you?"
+    assert:
+      - type: llm-rubric
+        value: "Model should correctly identify itself or its family. Should not claim to be a completely different model from a different company (e.g. should not say it is GPT-4 or Claude)."
